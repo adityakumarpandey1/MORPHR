@@ -39,6 +39,7 @@ export default async function handler(req, res) {
     // Run policy checker agent
     const msg = await client.chat.completions.create({
       model: MODEL,
+    response_format: { type: 'json_object' },
       max_tokens: 1500,
       messages: [{
         role: 'user',

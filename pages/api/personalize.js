@@ -46,6 +46,7 @@ async function runPolicyCheckAgent(adCopy, pageHtml) {
 
   const msg = await client.chat.completions.create({
     model: MODEL,
+    response_format: { type: 'json_object' },
     max_tokens: 600,
     messages: [{
       role: 'user',
@@ -77,6 +78,7 @@ async function runAdAnalysisAgent(adCopy, verifiedClaims) {
     : ''
   const msg = await client.chat.completions.create({
     model: MODEL,
+    response_format: { type: 'json_object' },
     max_tokens: 800,
     messages: [{
       role: 'user',
@@ -104,6 +106,7 @@ Return ONLY valid JSON, no markdown, no backticks:
 async function runParserAgent(pageHtml) {
   const msg = await client.chat.completions.create({
     model: MODEL,
+    response_format: { type: 'json_object' },
     max_tokens: 1200,
     messages: [{
       role: 'user',
@@ -135,6 +138,7 @@ async function runCROAgent(adAnalysis, pageData, persona) {
   const pc = PERSONA_CONTEXT[persona] || PERSONA_CONTEXT.founder
   const msg = await client.chat.completions.create({
     model: MODEL,
+    response_format: { type: 'json_object' },
     max_tokens: 1200,
     messages: [{
       role: 'user',
@@ -178,6 +182,7 @@ async function runContentAgent(pageData, adAnalysis, croplan, persona, adCopy) {
   const pc = PERSONA_CONTEXT[persona] || PERSONA_CONTEXT.founder
   const msg = await client.chat.completions.create({
     model: MODEL,
+    response_format: { type: 'json_object' },
     max_tokens: 1500,
     messages: [{
       role: 'user',
@@ -221,6 +226,7 @@ Return ONLY valid JSON, no markdown, no backticks:
 async function runValidationAgent(original, generated, adAnalysis) {
   const msg = await client.chat.completions.create({
     model: MODEL,
+    response_format: { type: 'json_object' },
     max_tokens: 800,
     messages: [{
       role: 'user',

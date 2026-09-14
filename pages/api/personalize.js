@@ -354,6 +354,43 @@ ${payload}
     el.innerHTML = html;
   }
 
+  function isJunk(el) {
+    if (!el) return true;
+    const junkPattern = /cookie|consent|gdpr|privacy-banner|modal|popup|newsletter|nav|footer|header-menu/i;
+    let node = el;
+    let depth = 0;
+    while (node && depth < 6) {
+      const cls = (node.className && typeof node.className === 'string') ? node.className : '';
+      const id = node.id || '';
+      if (junkPattern.test(cls) || junkPattern.test(id)) return true;
+      node = node.parentElement;
+      depth++;
+    }
+    return false;
+  }
+
+  function bestMatch(selectorList) {
+    for (const sel of selectorList) {
+      const nodes = Array.from(document.querySelectorAll(sel));
+      const clean = nodes.filter(n => !isJunk(n) && n.textContent.trim().length > 0);
+      if (clean.length) return clean[0];
+    }
+    return null;
+  }
+
+  function longestParagraph() {
+    const candidates = Array.from(document.querySelectorAll('p'))
+      .filter(p => !isJunk(p) && p.textContent.trim().length > 20)
+      .sort((a, b) => b.textContent.trim().length - a.textContent.trim().length);
+    return candidates[0] || null;
+  }
+
+  function bestButton() {
+    const candidates = Array.from(document.querySelectorAll('button, a.btn, a[class*="button"]'))
+      .filter(b => !isJunk(b) && !/accept|manage cookies|reject|decline|preferences/i.test(b.textContent));
+    return candidates[0] || null;
+  }
+
   function applyRewrites() {
 
     const payloadEl = document.getElementById('morphr-payload');
@@ -375,11 +412,12 @@ ${payload}
     // HERO TITLE
     // =====================================================
 
-    const heroTitle =
-      document.querySelector('.product__title') ||
-      document.querySelector('.product-title') ||
-      document.querySelector('[class*="title"]') ||
-      document.querySelector('h1');
+    const heroTitle = bestMatch([
+      '.product__title',
+      '.product-title',
+      '[class*="title"]',
+      'h1'
+    ]);
 
     if (heroTitle && data.h1) {
       safeSetText(heroTitle, data.h1);
@@ -390,10 +428,11 @@ ${payload}
     // SUBTITLE
     // =====================================================
 
-    const subtitle =
-      document.querySelector('.product__subtitle') ||
-      document.querySelector('[class*="subtitle"]') ||
-      document.querySelector('h2');
+    const subtitle = bestMatch([
+      '.product__subtitle',
+      '[class*="subtitle"]',
+      'h2'
+    ]);
 
     if (subtitle && data.h2) {
       safeSetText(subtitle, data.h2);
@@ -405,11 +444,12 @@ ${payload}
     // =====================================================
 
     const description =
-      document.querySelector('.product__description') ||
-      document.querySelector('.rte') ||
-      document.querySelector('.product-description') ||
-      document.querySelector('[class*="description"]') ||
-      document.querySelector('p');
+      bestMatch([
+        '.product__description',
+        '.rte',
+        '.product-description',
+        '[class*="description"]'
+      ]) || longestParagraph();
 
     if (description && data.heroText) {
 
@@ -427,12 +467,13 @@ ${payload}
     // =====================================================
 
     const cta =
-      document.querySelector('.product-form__submit') ||
-      document.querySelector('.add-to-cart') ||
-      document.querySelector('[name="add"]') ||
-      document.querySelector('button[type="submit"]') ||
-      document.querySelector('.btn-primary') ||
-      document.querySelector('button');
+      bestMatch([
+        '.product-form__submit',
+        '.add-to-cart',
+        '[name="add"]',
+        'button[type="submit"]',
+        '.btn-primary'
+      ]) || bestButton();
 
     if (cta && data.ctaText) {
 
